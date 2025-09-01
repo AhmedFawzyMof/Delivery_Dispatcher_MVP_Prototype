@@ -1,13 +1,19 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server";
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
-    const { id } = params
-    const body = await request.json()
-    const { status, driverId } = body
+    const { id } = await context.params;
+    const body = await request.json();
+    const { status, driverId } = body;
 
     if (!status) {
-      return NextResponse.json({ error: "Status is required" }, { status: 400 })
+      return NextResponse.json(
+        { error: "Status is required" },
+        { status: 400 }
+      );
     }
 
     // In a real implementation, this would:
@@ -22,11 +28,14 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       status,
       driverId,
       updatedAt: new Date().toISOString(),
-    }
+    };
 
-    return NextResponse.json({ success: true, order: updatedOrder })
+    return NextResponse.json({ success: true, order: updatedOrder });
   } catch (error) {
-    console.error("Error updating order status:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    console.error("Error updating order status:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }

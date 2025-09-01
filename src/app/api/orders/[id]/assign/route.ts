@@ -1,13 +1,19 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { type NextRequest, NextResponse } from "next/server";
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
-    const { id } = params
-    const body = await request.json()
-    const { driverId } = body
+    const { id } = await context.params;
+    const body = await request.json();
+    const { driverId } = body;
 
     if (!driverId) {
-      return NextResponse.json({ error: "Driver ID is required" }, { status: 400 })
+      return NextResponse.json(
+        { error: "Driver ID is required" },
+        { status: 400 }
+      );
     }
 
     // In a real implementation, this would:
@@ -25,13 +31,16 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       driverId,
       assignedAt: new Date().toISOString(),
       estimatedDelivery: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
-    }
+    };
 
     // In production: io.emit('orderAssigned', assignedOrder)
 
-    return NextResponse.json({ success: true, order: assignedOrder })
+    return NextResponse.json({ success: true, order: assignedOrder });
   } catch (error) {
-    console.error("Error assigning order to driver:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+    console.error("Error assigning order to driver:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }
